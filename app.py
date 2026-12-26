@@ -210,7 +210,7 @@ tab1, tab2, tab3 = st.tabs(
 with tab1:
     col_in, col_out = st.columns([1.0, 2.1], gap="large")
     with col_in:
-        ex_name = st.selectbox("Load Benchmark Example (Table 8)" if not is_vi else "Nạp ví dụ đối chứng (Table 8)", list(EXAMPLES.keys()))
+        ex_name = st.selectbox("Load Experimental Example" if not is_vi else "Nạp ví dụ thực nghiệm", list(EXAMPLES.keys()))
         ex_vals = EXAMPLES[ex_name]
         shape = st.selectbox("Cross-Section Shape" if not is_vi else "Dạng tiết diện", ["Circular", "Square", "Rectangular"], index=["Circular", "Square", "Rectangular"].index(ex_vals[0]))
         B = st.number_input("Width / Diameter B or D (mm)" if not is_vi else "Bề rộng / Đường kính B hoặc D (mm)", min_value=10.0, value=float(ex_vals[1]), step=5.0)
