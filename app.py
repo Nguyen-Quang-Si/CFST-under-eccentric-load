@@ -1,7 +1,7 @@
 """CFST M3 Ultimate Load Predictor — Streamlit Web App.
 
-Closed-form M3 equation (763-specimen database), empirical lower bound
-(psi_emp = 0.85), and descriptive 7D Mahalanobis distance (DM) for
+Closed-form M2(H) equation (763-specimen database), empirical lower bound
+(psi_emp = 0.86), and descriptive 7D Mahalanobis distance (DM) for
 eccentrically loaded circular, square, and rectangular CFST columns.
 """
 
@@ -14,23 +14,23 @@ import pandas as pd
 import streamlit as st
 
 st.set_page_config(
-    page_title="CFST M3 Predictor",
+    page_title="CFST M2(H) Predictor",
     page_icon="🏛️",
     layout="wide",
 )
 
-M3_THETA = (0.9343, 0.4108, 0.1488, 2.0699, 6.1095, 1.3770, 0.7157)
-PSI_EMP = 0.85
-DM_MU = [0.2922140670026385, 11.06657464813995, 36.5379739777511, 1.1612841495484887, 1.0310360173180544, 58.24981307208395, 367.98428824377487]
-DM_SINV = [[31.93315016761881, 0.006575485110948437, 0.05164421493278353, 1.0287260201342094, -0.32882546547190344, 0.03190375745544355, -0.008979476087758304], [0.006575485110948074, 0.01660260652741822, 0.0010011367541988775, -0.024854062006235113, 0.023489397153105565, -7.907561936321451e-05, 0.0002186023767193295], [0.05164421493278382, 0.0010011367541988801, 0.002501661800498841, 0.04962958495181235, 0.02090208166777279, 0.000678167325850098, -4.090062387108424e-05], [1.0287260201342205, -0.024854062006234984, 0.04962958495181239, 4.283991691007522, -0.12189230759671464, 0.06012714758084735, -0.009903191889637005], [-0.3288254654719, 0.023489397153105575, 0.0209020816677728, -0.12189230759671402, 29.471960989347956, 0.0072059048441129765, -0.001566365567095269], [0.03190375745544365, -7.907561936321409e-05, 0.0006781673258500983, 0.06012714758084735, 0.0072059048441129635, 0.001837566722201967, -0.0002460936952714484], [-0.008979476087758304, 0.00021860237671932973, -4.090062387108438e-05, -0.00990319188963701, -0.0015663655670952656, -0.0002460936952714485, 9.920536800384427e-05]]
+M3_THETA = (0.9414, 0.0, 0.1470, 2.1509, 6.1346, 1.3704, 0.6871)
+PSI_EMP = 0.86
+DM_MU = [0.28449851403774756, 10.751505268546373, 37.61960474998534, 1.1612841495484885, 1.0310360173180544, 58.24981307208395, 367.98428824377487]
+DM_SINV = [[32.46003360497564, 0.016137592542128838, 0.0540856876181076, 1.0716113596372778, 3.609371706954606, 0.031709356210404466, -0.008670534360013036], [0.016137592542129212, 0.017926186251548605, 0.0010593182776423246, -0.023506075282145905, 0.10638543387902773, -6.940005753020928e-05, 0.0002310285890400817], [0.05408568761810721, 0.0010593182776423235, 0.0025341802756449787, 0.052236418350283954, -0.01890397412801676, 0.0007150622752179649, -4.342958920584435e-05], [1.0716113596372594, -0.023506075282145957, 0.052236418350283934, 4.370400966788761, -1.1894929505019076, 0.06138906000691652, -0.009978979326023613], [3.6093717069546134, 0.10638543387902763, -0.018903974128016733, -1.189492950501903, 30.67852507573652, -0.0033356091752457765, -0.0006743570776176362], [0.03170935621040418, -6.940005753020912e-05, 0.0007150622752179648, 0.061389060006916525, -0.0033356091752459105, 0.0018541310817352232, -0.0002468905790755941], [-0.008670534360012819, 0.00023102858904008237, -4.342958920584411e-05, -0.009978979326023615, -0.000674357077617586, -0.00024689057907559405, 9.925649287242331e-05]]
 
 TABLE3_BOUNDS = [
-    ("e/S", 0.015, 1.500),
-    ("L/S", 2.01, 41.35),
-    ("S/t", 7.69, 134.15),
-    ("ξ", 0.034, 6.38),
-    ("H/B", 0.621, 2.026),
-    ("fc", 16.0, 184.0),
+    ("e/H", 0.020, 1.430),
+    ("L/H", 2.660, 41.360),
+    ("H/t", 13.690, 220.940),
+    ("ξ", 0.034, 5.490),
+    ("H/B", 0.500, 2.027),
+    ("fc", 18.4, 184.0),
     ("fy", 185.7, 1030.6),
 ]
 
@@ -67,7 +67,7 @@ def compute_cfst_m3(shape: str, B: float, H: float, t: float, L: float, e: float
         H_eff = B if sh == "Square" else H
         if H_eff <= 0 or 2 * t >= min(B, H_eff):
             raise ValueError("Depth H must be > 0 and 2*t < min(B, H).")
-        S = min(B, H_eff)
+        S = H_eff
         As = B * H_eff - (B - 2.0 * t) * (H_eff - 2.0 * t)
         Ac = (B - 2.0 * t) * (H_eff - 2.0 * t)
         HB = H_eff / B
@@ -94,17 +94,17 @@ def compute_cfst_m3(shape: str, B: float, H: float, t: float, L: float, e: float
         level_en = f"Level D (Out of bounds: {', '.join(oob)})"
         level_vi = f"Level D (Ngoài miền: {', '.join(oob)})"
         level_code = "D"
-    elif dm <= 3.70:
+    elif dm <= 3.64:
         level_en, level_vi, level_code = "Level A (Central Region)", "Level A (Trung tâm dữ liệu)", "A"
-    elif dm <= 5.10:
+    elif dm <= 5.19:
         level_en, level_vi, level_code = "Level B (Moderate Boundary)", "Level B (Biên vừa)", "B"
-    elif dm <= 6.93:
+    elif dm <= 6.99:
         level_en, level_vi, level_code = "Level C (Outer Boundary)", "Level C (Biên ngoài)", "C"
     else:
         level_en, level_vi, level_code = "Level D (Extrapolation)", "Level D (Ngoại suy)", "D"
 
-    scope_en = "Exploratory (OOF MAPE 27.15% — verify independently)" if sh == "Rectangular" else "Best-supported internal scope (Circular / Square)"
-    scope_vi = "Thăm dò (OOF MAPE 27.15% — cần kiểm chứng thêm)" if sh == "Rectangular" else "Hỗ trợ nội bộ tốt nhất (Circular / Square)"
+    scope_en = "Exploratory (OOF MAPE 12.09% — verify independently)" if sh == "Rectangular" else "Best-supported internal scope (Circular / Square)"
+    scope_vi = "Thăm dò (OOF MAPE 12.09% — cần kiểm chứng thêm)" if sh == "Rectangular" else "Hỗ trợ nội bộ tốt nhất (Circular / Square)"
 
     return {
         "shape": sh, "B": B, "H": H_eff, "t": t, "L": L, "e": e, "fc": fc, "fy": fy,
@@ -176,11 +176,11 @@ def plot_decay_curve(res: dict, is_vi: bool):
     nu_l = [PSI_EMP * v for v in nu_p]
 
     fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=150)
-    ax.plot(es_grid, nu_p, color="#1D5B9B", lw=2.3, label="M3 Nu,pred")
-    ax.plot(es_grid, nu_l, color="#0E7C6B", lw=1.8, ls="--", label="Lower bound 0.85 × Nu" if not is_vi else "Cận dưới 0.85 × Nu")
+    ax.plot(es_grid, nu_p, color="#1D5B9B", lw=2.3, label="M2(H) Nu,pred")
+    ax.plot(es_grid, nu_l, color="#0E7C6B", lw=1.8, ls="--", label="Lower bound 0.86 × Nu" if not is_vi else "Cận dưới 0.86 × Nu")
     ax.scatter([res["eS"]], [res["Nu_pred"]], color="#DC2626", s=60, zorder=5, edgecolor="white", linewidth=1.2)
     ax.annotate(f"({res['eS']:.2f}, {res['Nu_pred']:,.1f} kN)", xy=(res["eS"], res["Nu_pred"]), xytext=(8, 8), textcoords="offset points", fontsize=8.5, fontweight="bold", color="#B91C1C")
-    ax.set_xlabel("Tỷ số lệch tâm tương đối e/S" if is_vi else "Relative Eccentricity e/S", fontsize=9.5, fontweight="bold")
+    ax.set_xlabel("Tỷ số lệch tâm tương đối e/H" if is_vi else "Relative Eccentricity e/H", fontsize=9.5, fontweight="bold")
     ax.set_ylabel("Nu (kN)", fontsize=9.5, fontweight="bold")
     ax.grid(True, linestyle=":", alpha=0.6)
     ax.legend(fontsize=8.5, frameon=True)
@@ -194,11 +194,11 @@ def plot_decay_curve(res: dict, is_vi: bool):
 lang = st.sidebar.radio("Language / Ngôn ngữ", ["English", "Tiếng Việt"], index=0)
 is_vi = lang == "Tiếng Việt"
 
-st.title("CFST M3 Predictor" if not is_vi else "Phần mềm Dự báo Sức chịu tải Cột CFST (M3)")
+st.title("CFST M2(H) Predictor" if not is_vi else "Phần mềm Dự báo Sức chịu tải Cột CFST (M2(H))")
 st.caption(
-    "Physics-guided, expert-consolidated closed-form equation M3 (763 specimens) | Empirical lower bound ψ = 0.85 | Descriptive 7D Mahalanobis distance (DM)"
+    "Physics-guided, expert-consolidated closed-form equation M2(H) (763 specimens) | Empirical lower bound ψ = 0.86 | Descriptive 7D Mahalanobis distance (DM)"
     if not is_vi else
-    "Phương trình giải tích đóng M3 (763 mẫu) | Cận dưới thực nghiệm ψ = 0.85 | Khoảng cách Mahalanobis mô tả 7D (DM)"
+    "Phương trình giải tích đóng M2(H) (763 mẫu) | Cận dưới thực nghiệm ψ = 0.86 | Khoảng cách Mahalanobis mô tả 7D (DM)"
 )
 
 tab1, tab2, tab3 = st.tabs(
@@ -229,12 +229,12 @@ with tab1:
         try:
             res = compute_cfst_m3(shape, B, H, t, L, e, fc, fy)
             k1, k2, k3 = st.columns(3)
-            k1.metric("Predicted Nu,pred (M3)" if not is_vi else "Sức chịu tải dự báo Nu,pred", f"{res['Nu_pred']:,.2f} kN")
-            k2.metric("Lower Bound (0.85 × Nu)" if not is_vi else "Cận dưới (0.85 × Nu)", f"{res['Nu_lower']:,.2f} kN")
+            k1.metric("Predicted Nu,pred (M2(H))" if not is_vi else "Sức chịu tải dự báo Nu,pred", f"{res['Nu_pred']:,.2f} kN")
+            k2.metric("Lower Bound (0.86 × Nu)" if not is_vi else "Cận dưới (0.86 × Nu)", f"{res['Nu_lower']:,.2f} kN")
             k3.metric("Mahalanobis 7D (DM)", f"{res['DM']:.2f}", res["Level_vi"] if is_vi else res["Level_en"])
 
             st.info(
-                f"**N₀ = {res['N0']:,.2f} kN** | **ξ = {res['xi']:.3f}** | **S = {res['S']:.1f} mm** | **e/S = {res['eS']:.3f}** | **L/S = {res['LS']:.2f}** | **S/t = {res['St']:.1f}** | **H/B = {res['HB']:.3f}**\n\n"
+                f"**N₀ = {res['N0']:,.2f} kN** | **ξ = {res['xi']:.3f}** | **H = {res['S']:.1f} mm** | **e/H = {res['eS']:.3f}** | **L/H = {res['LS']:.2f}** | **H/t = {res['St']:.1f}** | **H/B = {res['HB']:.3f}**\n\n"
                 + (res["Scope_vi"] if is_vi else res["Scope_en"])
             )
 
@@ -284,7 +284,7 @@ with tab2:
                     "Specimen_ID": sid, "Shape": r["shape"], "B (mm)": r["B"], "H (mm)": r["H"], "t (mm)": r["t"],
                     "L (mm)": r["L"], "e (mm)": r["e"], "fc (MPa)": r["fc"], "fy (MPa)": r["fy"],
                     "N0 (kN)": round(r["N0"], 2), "ξ": round(r["xi"], 3),
-                    "Nu_pred M3 (kN)": round(r["Nu_pred"], 2), "0.85*Nu (kN)": round(r["Nu_lower"], 2),
+                    "Nu_pred M2(H) (kN)": round(r["Nu_pred"], 2), "0.86*Nu (kN)": round(r["Nu_lower"], 2),
                     "DM_7D": round(r["DM"], 2), "Level": r["Level_vi"] if is_vi else r["Level_en"],
                 })
             except Exception:
@@ -298,14 +298,14 @@ with tab2:
             st.download_button(
                 "Download Results (.xlsx)" if not is_vi else "Tải kết quả (.xlsx)",
                 data=buf_o.getvalue(),
-                file_name="CFST_M3_Results.xlsx",
+                file_name="CFST_M2H_Results.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             )
 
 with tab3:
-    st.latex(r"N_{u,\mathrm{pred}} = \frac{N_0\left[0.9343 + 0.4108\left(\frac{H}{B} - 1\right)\right]}{\left[1 + 0.1488\left(\frac{L}{10S}\right)^{2.0699}\right]\left[1 + \frac{6.1095(e/S)^{1.3770}}{1 + 0.7157\xi}\right]}")
+    st.latex(r"N_{u,\mathrm{pred}} = \frac{N_00.9414}{\left[1 + 0.1470\left(\frac{L}{10H}\right)^{2.1509}\right]\left[1 + \frac{6.1346(e/H)^{1.3704}}{1 + 0.6871\xi}\right]}")
     st.markdown(
         "- **Database:** 763 experimental CFST specimens (424 Circular, 261 Square, 78 Rectangular) under equal end eccentricities ($e_1 = e_2 = e > 0$)."
         "\n- **Applicability:** Best-supported internal scope for Circular and Square CFST; Rectangular CFST ($N = 86$, OOF MAPE = 27.15%) is exploratory."
-        "\n- **Empirical factor:** $\\psi_{\\mathrm{emp}} = 0.85$ (90.83% OOF coverage; descriptive OOF percentile reference, not a reliability-calibrated LRFD factor)."
+        "\n- **Empirical factor:** $\\psi_{\\mathrm{emp}} = 0.86$ (90.43% OOF coverage; descriptive OOF percentile reference, not a reliability-calibrated LRFD factor)."
     )
